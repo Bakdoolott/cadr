@@ -1,0 +1,11 @@
+{
+  "name": "kadr-photo-editor",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node server.mjs"
+  }
+}

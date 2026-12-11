@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self' https://raw.githubusercontent.com/google/fonts/main/ofl/bebasneue/BebasNeue-Regular.ttf; connect-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="theme-color" content="#f6f6ef">
+    <title>Кадр — фото с текстом</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-content">
+        <a class="brand" href="#photo">
+          <span class="brand-mark" aria-hidden="true"></span>
+          Кадр
+        </a>
+        <nav class="navigation" aria-label="Разделы страницы">
+          <a href="#photo">Фото</a>
+          <a href="#caption">Подпись</a>
+          <a href="#text-sheet">Лист</a>
+        </nav>
+        <p class="privacy"><span class="lock-icon" aria-hidden="true"></span> Обработка на устройстве</p>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="photo-section" id="photo" aria-labelledby="photo-heading">
+        <div class="section-heading">
+          <h1 id="photo-heading">Фото с текстом</h1>
+          <p>Добавьте надпись на фото или белый фон и скачайте изображение для соцсетей.</p>
+        </div>
+
+        <div class="editor card">
+          <div class="controls">
+            <div class="field">
+              <input class="visually-hidden" id="photo-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-describedby="photo-status">
+              <label class="upload" id="drop-zone" for="photo-file">
+                <span class="upload-icon" aria-hidden="true"><span></span></span>
+                <span class="upload-label"><strong id="upload-title">Выбрать фото</strong><small>или перетащите сюда</small></span>
+              </label>
+              <div class="upload-details">
+                <p class="field-note" id="photo-status" role="status">JPEG, PNG, WebP · до 25 МБ</p>
+                <button class="remove-photo" id="photo-remove" type="button" hidden>Убрать фото</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="photo-text">Надпись</label>
+              <textarea id="photo-text" rows="4" placeholder="Введите надпись" aria-describedby="photo-text-hint"></textarea>
+              <p class="field-note" id="photo-text-hint">Одно слово занимает одну строку, два слова — две, от трёх — три. Если текст не помещается, появится многоточие.</p>
+              <p class="field-note" id="photo-font-status" role="status">Загружаем Bebas Neue…</p>
+            </div>
+          </div>
+
+          <section class="preview" aria-labelledby="preview-heading">
+            <div class="preview-bar">
+              <h2 id="preview-heading">Предпросмотр</h2>
+              <span class="dimensions" id="photo-dimensions"></span>
+            </div>
+            <div class="preview-stage">
+              <canvas id="photo-canvas" width="1080" height="1350" role="img" aria-label="Белый фон для надписи"></canvas>
+            </div>
+            <div class="preview-footer">
+              <p class="field-note" id="download-status" role="status"></p>
+              <div class="download-controls">
+                <label class="visually-hidden" for="photo-format">Формат скачивания</label>
+                <select id="photo-format">
+                  <option value="image/jpeg">JPEG</option>
+                  <option value="image/png">PNG</option>
+                </select>
+                <button class="button button-primary" id="photo-download" type="button" disabled>
+                  <span class="download-icon" aria-hidden="true">↓</span> Скачать изображение
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="caption-section" id="caption" aria-labelledby="caption-heading">
+        <div class="section-heading">
+          <h2 id="caption-heading">Подпись к посту</h2>
+          <p>Уберите пробелы по краям строк и лишние пустые строки в описании.</p>
+        </div>
+
+        <div class="caption-card card">
+          <div class="field">
+            <label for="caption-input">Исходный текст</label>
+            <textarea id="caption-input" rows="6" placeholder="Вставьте текст для поста"></textarea>
+          </div>
+          <div class="field">
+            <div class="field-heading">
+              <label for="caption-output">Готовая подпись</label>
+              <span class="field-value" id="caption-count">0 симв.</span>
+            </div>
+            <textarea id="caption-output" rows="6" placeholder="Здесь появится отформатированный текст" readonly></textarea>
+          </div>
+          <div class="caption-actions">
+            <p class="field-note" id="copy-status" role="status"></p>
+            <button class="button button-secondary" id="copy-caption" type="button" disabled>Скопировать подпись</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="sheet-section" id="text-sheet" aria-labelledby="sheet-heading">
+        <div class="section-heading">
+          <h2 id="sheet-heading">Текст на белом листе</h2>
+          <p>Текст выравнивается по центру и переносится на следующие листы по мере заполнения.</p>
+        </div>
+
+        <div class="editor card">
+          <div class="controls">
+            <div class="field">
+              <label for="sheet-text">Текст для листа</label>
+              <textarea id="sheet-text" rows="9" placeholder="Введите или вставьте текст"></textarea>
+            </div>
+          </div>
+
+          <section class="preview" aria-labelledby="sheet-preview-heading">
+            <div class="preview-bar">
+              <h3 id="sheet-preview-heading">Предпросмотр листа</h3>
+              <span class="dimensions">1080 × 1350 px</span>
+            </div>
+            <div class="preview-stage">
+              <canvas id="sheet-canvas" width="1080" height="1350" role="img" aria-label="Чёрный текст по центру белого листа"></canvas>
+            </div>
+            <div class="preview-footer">
+              <div class="sheet-navigation" id="sheet-navigation" hidden>
+                <button class="button button-secondary" id="sheet-previous" type="button" aria-label="Предыдущий лист" disabled>←</button>
+                <span class="field-value" id="sheet-page" aria-live="polite"></span>
+                <button class="button button-secondary" id="sheet-next" type="button" aria-label="Следующий лист" disabled>→</button>
+              </div>
+              <p class="field-note" id="sheet-status" role="status"></p>
+              <button class="button button-primary" id="sheet-download" type="button" disabled>
+                <span class="download-icon" aria-hidden="true">↓</span> Скачать PNG
+              </button>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
