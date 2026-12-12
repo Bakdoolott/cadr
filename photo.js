@@ -5,7 +5,7 @@ const PNG_SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
 const graphemes = typeof Intl.Segmenter === "function" ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
 const PHOTO_TEXT_SIZE = 70;
 const MAX_PHOTO_LINES = 3;
-const PHOTO_LINE_HEIGHT = 48;
+const PHOTO_LINE_HEIGHT = 80;
 const PHOTO_SHADE = 0.48;
 const SHEET_FONT = "27px Inter, system-ui, sans-serif";
 const SHEET_LINE_HEIGHT = 36;
