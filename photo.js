@@ -4,7 +4,8 @@ const MAX_INPUT_PIXELS = 40_000_000;
 const PNG_SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
 const graphemes = typeof Intl.Segmenter === "function" ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
 const PHOTO_TEXT_SIZE = 70;
-const MAX_PHOTO_LINES = 3;
+const MAX_PHOTO_LINES = 4;
+const PHOTO_TOP_ANCHOR_LINES = 3;
 const PHOTO_LINE_HEIGHT = 80;
 const PHOTO_SHADE = 0.48;
 const SHEET_FONT = "27px Inter, system-ui, sans-serif";
@@ -255,7 +256,8 @@ export function renderPhoto(canvas, image, { text, opaque, logo }) {
   context.textBaseline = "middle";
   const lines = layoutPhotoLines(context, label, maxWidth);
   const textHeight = lines.length * PHOTO_LINE_HEIGHT;
-  const top = (height * 5) / 8 - textHeight / 2;
+  const anchorHeight = Math.min(lines.length, PHOTO_TOP_ANCHOR_LINES) * PHOTO_LINE_HEIGHT;
+  const top = (height * 5) / 8 - anchorHeight / 2;
 
   if (image) {
     drawShade(context, width, height, top, top + textHeight);
