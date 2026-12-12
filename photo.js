@@ -10,7 +10,7 @@ const PHOTO_SHADE = 0.48;
 const SHEET_FONT = "27px Inter, system-ui, sans-serif";
 const SHEET_LINE_HEIGHT = 36;
 
-export const PHOTO_TEXT_FONT = `700 ${PHOTO_TEXT_SIZE}px "Bebas Neue", "Arial Narrow", "Liberation Sans Narrow", sans-serif`;
+export const PHOTO_TEXT_FONT = `700 ${PHOTO_TEXT_SIZE}px "Montserrat", Arial, sans-serif`;
 
 function jpegDimensions(view) {
   let offset = 2;

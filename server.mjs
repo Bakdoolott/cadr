@@ -31,7 +31,7 @@ const csp = [
   "script-src 'self'",
   "style-src 'self'",
   "img-src 'self' blob:",
-  "font-src 'self' https://raw.githubusercontent.com/google/fonts/main/ofl/bebasneue/BebasNeue-Regular.ttf",
+  "font-src 'self' https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf",
   "connect-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",

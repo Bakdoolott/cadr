@@ -288,7 +288,7 @@ decodeImage("./assets/logo.png")
 document.fonts.load(PHOTO_TEXT_FONT, "АA")
   .then(
     () => showStatus(photoFontStatus, ""),
-    () => showStatus(photoFontStatus, "Пока Bebas Neue недоступен, используется запасной шрифт."),
+    () => showStatus(photoFontStatus, "Пока Montserrat недоступен, используется запасной шрифт."),
   )
   .finally(() => {
     loadingPhotoFont = false;
