@@ -3,15 +3,15 @@ const MAX_INPUT_EDGE = 10_000;
 const MAX_INPUT_PIXELS = 40_000_000;
 const PNG_SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
 const graphemes = typeof Intl.Segmenter === "function" ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
-const PHOTO_TEXT_SIZE = 70;
-const MAX_PHOTO_LINES = 4;
-const PHOTO_TOP_ANCHOR_LINES = 3;
+const PHOTO_TEXT_SIZE = 55;
+const MAX_PHOTO_LINES = 7;
 const PHOTO_LINE_HEIGHT = 80;
 const PHOTO_SHADE = 0.48;
-const SHEET_FONT = "27px Inter, system-ui, sans-serif";
+const SHEET_FONT = "600 30px Inter, system-ui, sans-serif";
 const SHEET_LINE_HEIGHT = 36;
+const SHEET_TEXT_WIDTH = 0.76;
 
-export const PHOTO_TEXT_FONT = `700 ${PHOTO_TEXT_SIZE}px "Montserrat", Arial, sans-serif`;
+export const PHOTO_TEXT_FONT = `900 ${PHOTO_TEXT_SIZE}px "Montserrat", Arial, sans-serif`;
 
 function jpegDimensions(view) {
   let offset = 2;
@@ -172,35 +172,19 @@ function trailingEllipsis(context, line, maxWidth) {
 }
 
 function layoutPhotoLines(context, text, maxWidth) {
-  const lineCount = text.split(/\s+/u, MAX_PHOTO_LINES).length;
   const lines = [];
   let hasOverflow = false;
   for (const line of wrapLines(context, text, maxWidth, { splitLongWords: false })) {
     if (!line) continue;
-    if (lines.length === lineCount) {
-      if (text.includes("\n")) return layoutPhotoLines(context, text.replaceAll("\n", " "), maxWidth);
+    if (lines.length === MAX_PHOTO_LINES) {
       hasOverflow = true;
       break;
     }
     lines.push(line);
   }
 
-  while (lines.length < lineCount) {
-    const wordsByLine = lines.map((line) => line.split(/\s+/u));
-    const longest = wordsByLine.reduce((best, words, index) => words.length > wordsByLine[best].length ? index : best, 0);
-    const words = wordsByLine[longest];
-    const count = Math.min(words.length, lineCount - lines.length + 1);
-    const rows = [];
-    for (let index = 0; index < count; index += 1) {
-      const start = Math.round((index * words.length) / count);
-      const end = Math.round(((index + 1) * words.length) / count);
-      rows.push(words.slice(start, end).join(" "));
-    }
-    lines.splice(longest, 1, ...rows);
-  }
-
   return lines.map((line, index) => {
-    const endsEarly = (hasOverflow && index === lineCount - 1) || context.measureText(line).width > maxWidth;
+    const endsEarly = (hasOverflow && index === lines.length - 1) || context.measureText(line).width > maxWidth;
     return endsEarly ? trailingEllipsis(context, line, maxWidth) : line;
   });
 }
@@ -221,7 +205,17 @@ function drawShade(context, width, height, top, bottom) {
   context.fillRect(0, start, width, band);
 }
 
-export function renderPhoto(canvas, image, { text, opaque, logo }) {
+function drawCover(context, image, width, height) {
+  const { naturalWidth, naturalHeight } = image;
+  const scale = Math.max(width / naturalWidth, height / naturalHeight);
+  const cropWidth = width / scale;
+  const cropHeight = height / scale;
+  const cropLeft = (naturalWidth - cropWidth) / 2;
+  const cropTop = (naturalHeight - cropHeight) / 2;
+  context.drawImage(image, cropLeft, cropTop, cropWidth, cropHeight, 0, 0, width, height);
+}
+
+export function renderPhoto(canvas, image, { text, opaque, logo, background }) {
   const context = canvas.getContext("2d");
   const { width, height } = canvas;
   const left = width * 0.08;
@@ -231,15 +225,8 @@ export function renderPhoto(canvas, image, { text, opaque, logo }) {
     context.fillStyle = "#fff";
     context.fillRect(0, 0, width, height);
   }
-  if (image) {
-    const { naturalWidth, naturalHeight } = image;
-    const scale = Math.max(width / naturalWidth, height / naturalHeight);
-    const cropWidth = width / scale;
-    const cropHeight = height / scale;
-    const cropLeft = (naturalWidth - cropWidth) / 2;
-    const cropTop = (naturalHeight - cropHeight) / 2;
-    context.drawImage(image, cropLeft, cropTop, cropWidth, cropHeight, 0, 0, width, height);
-  }
+  if (background) drawCover(context, background, width, height);
+  if (image) drawCover(context, image, width, height);
   if (logo) {
     const scale = Math.min((width * 0.2) / logo.naturalWidth, (height * 0.06) / logo.naturalHeight);
     const logoWidth = logo.naturalWidth * scale;
@@ -247,26 +234,29 @@ export function renderPhoto(canvas, image, { text, opaque, logo }) {
     context.drawImage(logo, left, height * 0.94 - logoHeight, logoWidth, logoHeight);
   }
 
-  const label = text.trim().toUpperCase();
+  const label = text.trim();
   if (!label) return;
 
   const maxWidth = width - 2 * left;
   context.save();
   context.font = PHOTO_TEXT_FONT;
+  context.textAlign = "center";
   context.textBaseline = "middle";
   const lines = layoutPhotoLines(context, label, maxWidth);
-  const textHeight = lines.length * PHOTO_LINE_HEIGHT;
-  const anchorHeight = Math.min(lines.length, PHOTO_TOP_ANCHOR_LINES) * PHOTO_LINE_HEIGHT;
-  const top = (height * 5) / 8 - anchorHeight / 2;
+  const blockHeight = lines.length * PHOTO_LINE_HEIGHT;
+  const top = (height - blockHeight) / 2;
 
-  if (image) {
-    drawShade(context, width, height, top, top + textHeight);
-    context.shadowColor = "rgba(8, 14, 11, 0.52)";
-    context.shadowBlur = PHOTO_TEXT_SIZE * 0.13;
+  const hasImage = Boolean(image || background);
+  if (image) drawShade(context, width, height, top, top + blockHeight);
+  if (hasImage) {
+    context.shadowColor = "rgba(28, 20, 0, 0.45)";
+    context.shadowBlur = PHOTO_TEXT_SIZE * 0.14;
+    context.shadowOffsetX = PHOTO_TEXT_SIZE * 0.09;
+    context.shadowOffsetY = 0;
   }
-  context.fillStyle = image ? "#fffdf8" : "#000";
+  context.fillStyle = hasImage ? "#fff" : "#000";
   lines.forEach((line, index) => {
-    context.fillText(line, left, top + PHOTO_LINE_HEIGHT * (index + 0.5));
+    context.fillText(line, width / 2, top + PHOTO_LINE_HEIGHT * (index + 0.5));
   });
   context.restore();
 }
@@ -281,7 +271,7 @@ export function layoutTextSheets(canvas, text) {
   let page = [];
   context.save();
   context.font = SHEET_FONT;
-  for (const line of wrapLines(context, label, canvas.width * 0.84)) {
+  for (const line of wrapLines(context, label, canvas.width * SHEET_TEXT_WIDTH)) {
     if (page.length === linesPerPage) {
       pages.push(page);
       page = [];
@@ -293,16 +283,24 @@ export function layoutTextSheets(canvas, text) {
   return pages;
 }
 
-export function renderTextSheet(canvas, lines) {
+export function renderTextSheet(canvas, lines, background) {
   const context = canvas.getContext("2d");
   const { width, height } = canvas;
   context.save();
+  context.imageSmoothingQuality = "high";
   context.fillStyle = "#fff";
   context.fillRect(0, 0, width, height);
+  if (background) drawCover(context, background, width, height);
   context.font = SHEET_FONT;
-  context.fillStyle = "#000";
   context.textAlign = "center";
   context.textBaseline = "middle";
+  if (background) {
+    context.shadowColor = "rgba(28, 20, 0, 0.59)";
+    context.shadowBlur = 7;
+    context.shadowOffsetX = 4;
+    context.shadowOffsetY = 0;
+  }
+  context.fillStyle = background ? "#fff" : "#000";
   const firstLine = (height - (lines.length - 1) * SHEET_LINE_HEIGHT) / 2;
   lines.forEach((line, index) => {
     context.fillText(line, width / 2, firstLine + index * SHEET_LINE_HEIGHT);

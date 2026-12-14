@@ -23,6 +23,10 @@ const files = new Map([
   ["/photo.js", ["./photo.js", "text/javascript; charset=utf-8"]],
   ["/assets/demo.jpg", ["./assets/demo.jpg", "image/jpeg"]],
   ["/assets/logo.png", ["./assets/logo.png", "image/png"]],
+  ["/assets/background.jpg", ["./assets/background.jpg", "image/jpeg"]],
+  ["/assets/background.jpeg", ["./assets/background.jpeg", "image/jpeg"]],
+  ["/assets/background.png", ["./assets/background.png", "image/png"]],
+  ["/assets/background.webp", ["./assets/background.webp", "image/webp"]],
   ["/assets/LICENSE-demo.txt", ["./assets/LICENSE-demo.txt", "text/plain; charset=utf-8"]],
 ]);
 
@@ -61,7 +65,11 @@ const server = createServer(async (request, response) => {
   let body;
   try {
     body = await readFile(new URL(filename, import.meta.url));
-  } catch {
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      response.writeHead(404).end("Файл не найден.");
+      return;
+    }
     response.writeHead(500).end("Не удалось прочитать файл.");
     return;
   }

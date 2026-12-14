@@ -16,6 +16,7 @@ const downloadStatus = document.getElementById("download-status");
 
 let activePhoto;
 let photoLogo;
+let pageBackground;
 let photoRequest = 0;
 let loading = false;
 let loadingPhotoFont = true;
@@ -37,8 +38,8 @@ function updateBackgroundControls() {
   const hasPhoto = Boolean(activePhoto);
   uploadTitle.textContent = hasPhoto ? "Заменить фото" : "Выбрать фото";
   removePhotoButton.hidden = !hasPhoto;
-  canvas.setAttribute("aria-label", hasPhoto ? "Фотография с надписью" : "Белый фон для надписи");
-  showStatus(downloadStatus, hasPhoto ? "" : "Белый фон");
+  canvas.setAttribute("aria-label", hasPhoto ? "Фотография с надписью" : "Фон для надписи");
+  showStatus(downloadStatus, hasPhoto ? "" : pageBackground ? "Свой фон" : "Белый фон");
 }
 
 function drawPreview() {
@@ -46,6 +47,7 @@ function drawPreview() {
     text: photoText.value,
     opaque: photoFormat.value === "image/jpeg",
     logo: photoLogo,
+    background: pageBackground,
   });
 }
 
@@ -148,7 +150,7 @@ downloadButton.addEventListener("click", async () => {
     const photoName = photo?.name.replace(/\.[^.]+$/u, "").slice(0, 100) || "фото";
     const baseName = photo ? `${photoName}-с-текстом` : "надпись";
     await downloadCanvas(canvas, format, baseName);
-    if (activePhoto === photo) showStatus(downloadStatus, photo ? "" : "Белый фон");
+    if (activePhoto === photo) showStatus(downloadStatus, photo ? "" : pageBackground ? "Свой фон" : "Белый фон");
   } catch {
     if (activePhoto === photo) showStatus(downloadStatus, "Не удалось сохранить изображение. Попробуйте ещё раз.", true);
   } finally {
@@ -223,7 +225,7 @@ function updateSheetDownload() {
 }
 
 function drawCurrentSheet() {
-  renderTextSheet(sheetCanvas, textSheets[sheetIndex] ?? []);
+  renderTextSheet(sheetCanvas, textSheets[sheetIndex] ?? [], pageBackground);
   sheetNavigation.hidden = textSheets.length < 2;
   previousSheet.disabled = sheetIndex === 0;
   nextSheet.disabled = sheetIndex + 1 >= textSheets.length;
@@ -284,6 +286,25 @@ decodeImage("./assets/logo.png")
     loadingLogo = false;
     schedulePreview();
   });
+
+const BACKGROUND_FILES = ["./assets/background.jpg", "./assets/background.jpeg", "./assets/background.png", "./assets/background.webp"];
+
+async function loadPageBackground() {
+  for (const url of BACKGROUND_FILES) {
+    try {
+      pageBackground = await decodeImage(url);
+      return;
+    } catch {
+      // Try the next allowed file name.
+    }
+  }
+}
+
+loadPageBackground().then(() => {
+  updateBackgroundControls();
+  schedulePreview();
+  drawCurrentSheet();
+});
 
 document.fonts.load(PHOTO_TEXT_FONT, "АA")
   .then(
